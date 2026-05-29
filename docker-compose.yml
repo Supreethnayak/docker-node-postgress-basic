@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: postgres-db
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5435:5432"   # host:container — use a free host port
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: my-node-app
+    ports:
+      - "3001:3000"   # browser → http://localhost:3001
+    environment:
+      DB_HOST: db          # service name = hostname on the network
+      DB_PORT: 5432        # inside Docker, always 5432
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
